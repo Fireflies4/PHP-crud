@@ -1,15 +1,12 @@
 <?php
 
-//Model: hier staan de SQL-query's voor de tabel items
-//Dit bestand wordt door de controller geladen. De controller vult eerst $action
-//(en bij 'create' ook $naam, $beschrijving, $categorie en $aantal).
-
 //Variabelen uit de controller overnemen
 $action = $action ?? '';
 $naam = $naam ?? '';
 $beschrijving = $beschrijving ?? '';
 $categorie = $categorie ?? '';
 $aantal = $aantal ?? 0;
+$id = $id ?? '';
 
 //1. Verbinding
 require_once __DIR__.'/../../config/conn.php';
@@ -50,9 +47,66 @@ if($action == 'create')
         ":aantal" => (int) $aantal
     ]);
 
-    //5. Resultaat: bij een INSERT is er niets om te fetchen,
-    //   dus we kijken of er precies één record is toegevoegd
+    //5. Resultaat:
     $opgeslagen = $statement->rowCount() == 1;
+}
+
+if($action == 'edit')
+{
+    //2. Query
+    $query = "SELECT * FROM items WHERE id = :id";
+
+    //3. Prepare
+    $statement = $conn->prepare($query);
+
+    //4. Execute
+    $statement->execute([
+        ":id" => $id
+    ]);
+
+    //5. Fetch
+    $item = $statement->fetch();
+}
+
+if($action == 'update')
+{
+    //2. Query
+    $query = "
+        UPDATE items
+        SET
+            naam = :naam,
+            beschrijving = :beschrijving,
+            categorie = :categorie,
+            aantal = :aantal
+        WHERE
+            id = :id
+    ";
+
+    //3. Prepare
+    $statement = $conn->prepare($query);
+
+    //4. Execute
+    $statement->execute([
+        ":naam" => $naam,
+        ":beschrijving" => $beschrijving,
+        ":categorie" => $categorie,
+        ":aantal" => $aantal,
+        ":id" => $id
+    ]);
+}
+
+if($action == 'delete')
+{
+    //2. Query
+    $query = "DELETE FROM items WHERE id = :id";
+
+    //3. Prepare
+    $statement = $conn->prepare($query);
+
+    //4. Execute
+    $statement->execute([
+        ":id" => $id
+    ]);
 }
 
 

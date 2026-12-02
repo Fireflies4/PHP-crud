@@ -27,6 +27,11 @@ $success = $success ?? '';
             echo "<div class='msg msg-success'>" . htmlspecialchars($success) . "</div>";
         } ?>
 
+        <?php if(isset($_GET['msg']))
+        {
+            echo "<div class='msg msg-success'>" . htmlspecialchars($_GET['msg']) . "</div>";
+        } ?>
+
         <h2>Items</h2>
 
         <?php if(count($items) > 0) { ?>
@@ -38,6 +43,7 @@ $success = $success ?? '';
                     <th>Categorie</th>
                     <th>Aantal</th>
                     <th>Aangemaakt op</th>
+                    <th>Acties</th>
                 </tr>
             </thead>
             <tbody>
@@ -45,14 +51,19 @@ $success = $success ?? '';
                 foreach($items as $item)
                 {
                     echo "<tr>";
-                    echo "<td>
-                            <a href='" . $base_url . "/resources/views/items/edit.php?id=" . $item['id'] . "'>"
-                            . htmlspecialchars($item['naam']) . "</a>
-                          </td>";
+                    echo "<td>" . htmlspecialchars($item['naam']) . "</td>";
                     echo "<td>" . htmlspecialchars($item['beschrijving']) . "</td>";
                     echo "<td>" . htmlspecialchars($item['categorie']) . "</td>";
                     echo "<td>" . htmlspecialchars($item['aantal']) . "</td>";
                     echo "<td>" . date("d-m-Y H:i", strtotime($item['aangemaakt_op'])) . "</td>";
+                    echo "<td>
+                            <a href='" . $base_url . "/index.php?action=edit&id=" . $item['id'] . "'>Bewerken</a>
+                            <form action='" . $base_url . "/app/Http/Controllers/itemsController.php' method='POST'>
+                                <input type='hidden' name='action' value='delete'>
+                                <input type='hidden' name='id' value='" . $item['id'] . "'>
+                                <input type='submit' value='Verwijderen'>
+                            </form>
+                          </td>";
                     echo "</tr>";
                 }
                 ?>

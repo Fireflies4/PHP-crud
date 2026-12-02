@@ -4,20 +4,37 @@ session_start();
 
 require_once __DIR__.'/../../../config/config.php';
 
-//De homepage (index.php) zet $action op 'index', formulieren sturen 'action' mee via POST
 $action = $action ?? ($_POST['action'] ?? '');
 
 if($action == 'index')
 {
-    //Alle items ophalen via het Model (vult $items)
     require __DIR__.'/../../models/itemsModel.php';
 
-    //Melding ophalen en meteen weer leegmaken, zodat hij maar één keer getoond wordt
     $success = $_SESSION['success'] ?? '';
     unset($_SESSION['success']);
 
     //De records doorgeven aan de View
     require __DIR__.'/../../../resources/views/items/index.php';
+    exit;
+}
+
+if($action == 'edit')
+{
+    if(is_numeric($_GET['id'] ?? null)) {
+        $id = $_GET['id'];
+    } else {
+        echo "Je hebt geen geldige id meegegeven";
+        exit();
+    }
+
+    require __DIR__.'/../../models/itemsModel.php';
+
+    if(!$item) {
+        echo "Dit item bestaat niet.";
+        exit();
+    }
+
+    require __DIR__.'/../../../resources/views/items/edit.php';
     exit;
 }
 
@@ -87,11 +104,10 @@ if($action == 'create')
         exit;
     }
 
-    //Opslaan via het Model: daar staan verbinding, query, prepare en execute
-    //Het Model gebruikt de variabelen hierboven en vult $opgeslagen
+    //Opslaan via het Model:
     require __DIR__.'/../../models/itemsModel.php';
 
-    //Gelukt: naar het overzicht met een melding. Mislukt: terug naar het formulier
+    //Gelukt
     if($opgeslagen)
     {
         $_SESSION['success'] = 'Item "' . $naam . '" is toegevoegd.';
@@ -107,6 +123,47 @@ if($action == 'create')
         'aantal' => $aantal
     ];
     header('Location: ' . $base_url . '/resources/views/items/create.php');
+    exit;
+}
+
+if($action == 'update')
+{
+    if(is_numeric($_POST['id'] ?? null)) {
+        $id = $_POST['id'];
+    } else {
+        echo "Je hebt geen geldige id meegegeven";
+        exit();
+    }
+
+    //Variabelen vullen
+    $naam = $_POST['naam'] ?? '';
+    $beschrijving = $_POST['beschrijving'] ?? '';
+    $categorie = $_POST['categorie'] ?? '';
+
+    if(is_numeric($_POST['aantal'] ?? null)) {
+        $aantal = $_POST['aantal'];
+    } else {
+        $aantal = 0;
+    }
+
+    require __DIR__.'/../../models/itemsModel.php';
+
+    header('Location:' . $base_url .'/index.php?msg=Je item is bewerkt');
+    exit;
+}
+
+if($action == 'delete')
+{
+    if(is_numeric($_POST['id'] ?? null)) {
+        $id = $_POST['id'];
+    } else {
+        echo "Je hebt geen geldige id meegegeven";
+        exit();
+    }
+
+    require __DIR__.'/../../models/itemsModel.php';
+
+    header('Location:' . $base_url .'/index.php?msg=Je item is verwijderd');
     exit;
 }
 
